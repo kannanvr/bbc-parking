@@ -1,20 +1,16 @@
 # BBC City Park – Parking charge notice
 
-Next.js app: enter vehicle + apartment number -> email goes to the resident (from `data/residents.xlsx`) with the association copied.
+Enter vehicle + apartment number -> email goes to the resident (from `data/residents.xlsx`) with the association copied. Each notice is logged in Neon Postgres for the monthly report.
 
-## Database (Neon Postgres)
-Residents live in Postgres. One-time setup after adding Neon and putting `DATABASE_URL` in `.env.local`:
-
-    npm run setup
-
-This creates the tables and imports `data/residents.xlsx`. Later edits to residents are done in the Neon dashboard.
-
-## Monthly report
-Open `/report`, enter `REPORT_CODE`, pick a month, then Show report or Download Excel.
-
-## Excel file (used only for the first import)
+## Resident list (Excel)
 `data/residents.xlsx`, first sheet, columns: **Apartment | Resident Name | Email**.
-To update residents, replace the file, commit and push; Vercel redeploys.
+To update: edit the file, commit and push to GitHub. Vercel redeploys automatically.
+
+## Logins
+- `association` (password in `ASSOCIATION_PASSWORD`): send notices and open `/report` (monthly or between two dates, as Excel).
+- `security` (password in `SECURITY_PASSWORD`): send notices only.
+Passwords are set only in Vercel environment variables, never in the code. Set `SESSION_SECRET` too.
+The notices table is created automatically on first use; no setup command is needed.
 
 ## Run locally
     npm install
@@ -22,9 +18,5 @@ To update residents, replace the file, commit and push; Vercel redeploys.
     npm run dev
 
 ## Deploy on Vercel
-1. Push this folder to a GitHub repo.
-2. Vercel -> Add New Project -> import the repo.
-3. Project Settings -> Environment Variables: add every variable from `.env.example`.
-4. Deploy.
-
-Gmail: turn on 2-step verification, create an App Password, use it as SMTP_PASS.
+Push to GitHub, import in Vercel, add the variables from `.env.example`
+(Neon adds the database variables itself), then deploy.
